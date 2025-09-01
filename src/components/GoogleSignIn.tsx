@@ -1,44 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar, Shield, Clock } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 
-interface GoogleSignInProps {
-  onSignIn: (gapi: any) => void;
-}
-
-const GoogleSignIn = ({ onSignIn }: GoogleSignInProps) => {
+const GoogleSignIn = () => {
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    const initializeGapi = async () => {
-      // Load the Google API script
-      const script = document.createElement('script');
-      script.src = 'https://apis.google.com/js/api.js';
-      script.onload = () => {
-        if (window.gapi) {
-          window.gapi.load('auth2', () => {
-            window.gapi.auth2.init({
-              client_id: 'demo-client-id', // This would need to be configured
-            });
-          });
-        }
-      };
-      document.head.appendChild(script);
-    };
-
-    initializeGapi();
-  }, []);
 
   const handleSignIn = async () => {
     setIsLoading(true);
     try {
-      // For demo purposes, we'll simulate the sign-in flow
-      // In a real app, this would use the Google API
-      setTimeout(() => {
-        onSignIn(window.gapi);
-        setIsLoading(false);
-      }, 1500);
+      await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          scopes: 'https://www.googleapis.com/auth/calendar',
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent'
+          },
+          redirectTo: window.location.origin
+        }
+      });
+      // Redirect will occur; keep spinner until navigation.
     } catch (error) {
       console.error('Sign-in failed:', error);
       setIsLoading(false);
