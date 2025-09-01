@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import GoogleSignIn from '@/components/GoogleSignIn';
 import DeadlineForm from '@/components/DeadlineForm';
 import SuccessView from '@/components/SuccessView';
+import CaptureInstall from '@/components/CaptureInstall';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
@@ -201,6 +202,9 @@ const Index = () => {
 
   return (
     <div className="space-y-6">
+      <div className="container max-w-2xl mx-auto px-4">
+        <CaptureInstall />
+      </div>
       <DeadlineForm
         onSubmit={handleFormSubmit}
         onSignOut={handleSignOut}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -21,15 +21,18 @@ interface DeadlineFormProps {
 }
 
 const DeadlineForm = ({ onSubmit, onSignOut }: DeadlineFormProps) => {
-  const [formData, setFormData] = useState<ApplicationData>({
-    name: '',
-    opensDate: '',
-    deadlineDate: '',
-    url: '',
-    notes: ''
-  });
+  const params = useMemo(() => new URLSearchParams(window.location.search), []);
+  const initial: ApplicationData = {
+    name: decodeURIComponent(params.get('name') || ''),
+    url: decodeURIComponent(params.get('url') || ''),
+    opensDate: params.get('opens') || '',
+    deadlineDate: params.get('deadline') || '',
+    notes: decodeURIComponent(params.get('notes') || ''),
+  };
+  const [formData, setFormData] = useState<ApplicationData>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const hasAutoSubmitted = useRef(false);
 
   const handleInputChange = (field: keyof ApplicationData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -96,6 +99,21 @@ const DeadlineForm = ({ onSubmit, onSignOut }: DeadlineFormProps) => {
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    const auto = params.get('autosubmit');
+    if (auto === '1' && !hasAutoSubmitted.current) {
+      // If minimal required fields exist, auto-submit
+      if (formData.name && formData.opensDate && formData.deadlineDate) {
+        hasAutoSubmitted.current = true;
+        // Create a synthetic submit event
+        const event = new Event('submit', { bubbles: true, cancelable: true });
+        const formEl = document.querySelector('form');
+        formEl?.dispatchEvent(event);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-subtle">
