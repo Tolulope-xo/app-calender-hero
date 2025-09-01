@@ -14,7 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      applications: {
+        Row: {
+          created_at: string
+          deadline_date: string
+          deadline_event_id: string | null
+          deadline_event_link: string | null
+          id: string
+          name: string
+          notes: string | null
+          opens_date: string
+          opens_event_id: string | null
+          opens_event_link: string | null
+          portal_url: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          deadline_date: string
+          deadline_event_id?: string | null
+          deadline_event_link?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          opens_date: string
+          opens_event_id?: string | null
+          opens_event_link?: string | null
+          portal_url?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deadline_date?: string
+          deadline_event_id?: string | null
+          deadline_event_link?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          opens_date?: string
+          opens_event_id?: string | null
+          opens_event_link?: string | null
+          portal_url?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
